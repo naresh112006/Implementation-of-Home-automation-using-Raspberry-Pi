@@ -125,9 +125,47 @@ The LED is used as a local status indicator. It turns ON when the measured tempe
 ---
 
 # Program
-<img width="631" height="737" alt="image" src="https://github.com/user-attachments/assets/00632048-9df9-4125-881c-5444cee4b49b" />
+```
+from machine import Pin, PWM
+from time import sleep, sleep_us
+led = Pin(16, Pin.OUT)
+buzz = Pin(17, Pin.OUT)
+b = [Pin(i, Pin.IN, Pin.PULL_UP) for i in (10,11,12,13)]
+servo = PWM(Pin(15))
+servo.freq(50)
+step = Pin(2, Pin.OUT)
+direction = Pin(3, Pin.OUT)
+Pin(4, Pin.OUT).value(0)
+    def beep():
+        buzz.value(1)
+        sleep(0.1)
+        buzz.value(0)
+    def motor(d):
+        direction.value(d)
+        for _ in range(200):
+            step.value(1)
+            sleep_us(500)
+            step.value(0)
+            sleep_us(500)
+while True:
+    if not b[0].value():
+        led.toggle()
+        beep()
+        sleep(0.3)
+    if not b[1].value():
+        servo.duty_u16(4900 if servo.duty_u16() < 4000 else 1600)
+        beep()
+        sleep(0.3)
+    if not b[2].value():
+        motor(1)
+        beep()
+        sleep(0.3)
+    if not b[3].value():
+        motor(0)
+        beep()
+        sleep(0.3)
 
-
+```
 # Observation
 <img width="682" height="728" alt="image" src="https://github.com/user-attachments/assets/e8977e95-aabf-47bd-b2e8-3b97cf5f6abe" />
 
